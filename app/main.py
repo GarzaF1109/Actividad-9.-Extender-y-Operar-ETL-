@@ -23,7 +23,7 @@ st.title("Clima en nuestras ciudades")
 def cargar_datos() -> pd.DataFrame:
     """
     Lee los datos de la base de datos y devuelve un DataFrame con:
-    ts_utc, city_name, country, temp, humidity
+    ts_utc, city_name, country, temp, humidity, pressure, wind_speed
     """
     engine = get_engine()
     query = """
@@ -32,7 +32,9 @@ def cargar_datos() -> pd.DataFrame:
             c.city_name,
             c.country,
             w.temp,
-            w.humidity
+            w.humidity,
+            w.pressure,
+            w.wind_speed
         FROM fact_weather w
         JOIN dim_city c ON w.city_id = c.city_id
         ORDER BY w.ts_utc;
@@ -66,7 +68,7 @@ else:
 
     ultimo = df_city.iloc[-1]
 
-    col1, col2 = st.columns(2)
+    col1, col2, col3, col4 = st.columns(4)
     col1.metric(
         "Temperatura actual (°C)",
         f"{ultimo['temp']:.1f}" if pd.notnull(ultimo['temp']) else "N/D",
@@ -75,12 +77,27 @@ else:
         "Humedad actual (%)",
         f"{ultimo['humidity']:.0f}" if pd.notnull(ultimo['humidity']) else "N/D",
     )
+    col3.metric(
+        "Presión atmosférica (hPa)",
+        f"{ultimo['pressure']:.0f}" if pd.notnull(ultimo['pressure']) else "N/D",
+    )
+    col4.metric(
+        "Velocidad del viento (m/s)",
+        f"{ultimo['wind_speed']:.1f}" if pd.notnull(ultimo['wind_speed']) else "N/D",
+    )
 
     st.markdown("---")
 
-    # --- Gráfica de línea ---
+    # --- Gráficas de línea ---
+    st.subheader("Temperatura y Humedad")
     st.line_chart(
         df_city[["temp", "humidity"]],
+        use_container_width=True,
+    )
+    
+    st.subheader("Presión Atmosférica y Velocidad del Viento")
+    st.line_chart(
+        df_city[["pressure", "wind_speed"]],
         use_container_width=True,
     )
 

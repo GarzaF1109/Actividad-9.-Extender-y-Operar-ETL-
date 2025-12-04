@@ -1,3 +1,5 @@
+from pathlib import Path
+
 from src.etl.extract import fetch_weather_data
 from src.etl.transform import raw_to_dim_city_and_fact
 from src.etl.load import load_dim_city, load_fact_weather
@@ -16,6 +18,14 @@ def run() -> None:
 
     # 2) Transform
     dim_city_df, fact_weather_df = raw_to_dim_city_and_fact(raw_responses)
+
+    # Guardar DataFrames procesados en data/processed/
+    processed_path = Path("data/processed")
+    processed_path.mkdir(parents=True, exist_ok=True)
+    
+    dim_city_df.to_csv(processed_path / "dim_city.csv", index=False)
+    fact_weather_df.to_csv(processed_path / "fact_weather.csv", index=False)
+    print(f"[OK] DataFrames guardados en {processed_path}/")
 
     # 3) Load
     load_dim_city(dim_city_df, engine)
